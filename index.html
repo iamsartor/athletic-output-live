@@ -422,7 +422,7 @@ body.screen.theme-neon .lane-t .nick { font-size: .8em; }
 body.screen.theme-neon .rot-head { color: #fff; text-shadow: 0 0 .3em rgb(255 63 164 / .7), 0 1px 2px #000; }
 body.screen.theme-neon .strip-cell.moving { background: color-mix(in srgb, var(--neon-teal) 22%, rgb(22 10 40 / .82)); outline-color: var(--neon-teal); }
 /* ---- Christmas: a big screen theme (see SCREEN_THEMES in the script) ----
-   Original art in CSS + inline SVG: a snowy night with fairy lights, falling snow, and the sled map in place of the QR code. */
+   Original art in CSS + inline SVG: a snowy night with fairy lights and falling snow. */
 #xmasScene { display: none; }
 body.screen.theme-xmas {
   --bg: #0d1b33; --surface: rgb(12 28 54 / .8); --fg: #f6fbff; --muted: #bcd3ea; --line: rgb(180 210 240 / .25);
@@ -447,13 +447,11 @@ body.screen.theme-xmas.phase-go #xmasScene .tint { opacity: .7; background: radi
   #xmasScene .snow i { animation-name: xm-fall, xm-sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite; animation-direction: normal, alternate; }
   #xmasScene .bulb { animation: xm-twinkle 2.4s ease-in-out infinite alternate; }
   #xmasScene .bulb:nth-child(3n) { animation-delay: -.8s; } #xmasScene .bulb:nth-child(3n+1) { animation-delay: -1.6s; }
-  .scr-sled .aurora { animation: xm-aurora 9s ease-in-out infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) { #xmasScene .snow i { top: auto; bottom: calc(var(--y, 50) * 1%); } }
 @keyframes xm-fall { from { transform: translateY(-2vh); } to { transform: translateY(104vh); } }
 @keyframes xm-sway { from { margin-left: -12px; } to { margin-left: 12px; } }
 @keyframes xm-twinkle { from { opacity: .45; } to { opacity: 1; } }
-@keyframes xm-aurora { from { opacity: .5; transform: translateX(-6px); } to { opacity: 1; transform: translateX(6px); } }
 body.screen.theme-xmas, body.screen.theme-xmas.phase-rest, body.screen.theme-xmas.phase-go { background: #0b1630; }
 body.screen.theme-xmas .wrap { padding-top: max(2.5vw, 7vh); }
 body.screen.theme-xmas .scr-title { color: #fff; text-shadow: 0 0 .2em rgb(245 197 66 / .55), 0 .05em 0 #7a1010; }
@@ -486,19 +484,6 @@ body.screen.theme-xmas .lane-t .nick { font-size: .8em; }
 body.screen.theme-xmas .rot-head { color: #fff; text-shadow: 0 1px 2px #000; }
 body.screen.theme-xmas .strip-cell.moving { background: color-mix(in srgb, var(--xm-gold) 20%, rgb(12 28 54 / .85)); outline-color: var(--xm-gold); }
 body.screen.theme-xmas .qr { box-shadow: 0 0 18px rgb(245 197 66 / .45); }
-/* The sled map in the QR code's place. */
-.scr-sled { display: flex; flex-direction: column; align-items: stretch; gap: .5vw; width: clamp(180px, 19vw, 360px); }
-.sled-h { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: clamp(.9rem, 1.4vw, 1.6rem); color: var(--xm-gold, var(--fg)); }
-.sled-map { display: block; width: 100%; height: auto; max-height: 40vh; align-self: center; border-radius: 10px; }
-.sled-track { fill: none; stroke: #8fa9c4; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 7; }
-.sled-trail { fill: none; stroke: #f5c542; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(245 197 66 / .9)); }
-.sled-flag text { fill: #10203a; font-family: var(--display); }
-.sled-m { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 3.6vw, 4.2rem); line-height: .95; font-variant-numeric: tabular-nums; }
-.sled-sub { color: var(--muted); font-weight: 600; font-size: clamp(.8rem, 1.1vw, 1.3rem); }
-.sled-legs { display: flex; flex-wrap: wrap; justify-content: center; gap: .3em 1em; font-size: clamp(.8rem, 1.1vw, 1.3rem); color: var(--muted); font-variant-numeric: tabular-nums; }
-.sled-legs b { color: var(--fg); }
-.sled-btn { align-self: center; font-size: clamp(.75rem, .9vw, 1rem); padding: .4em 1em; opacity: .55; margin-top: .4vw; }
-.sled-btn:hover, .sled-btn:focus-visible { opacity: 1; }
 </style>
 </head><body>
 <template id="neonSceneTpl">
@@ -863,7 +848,7 @@ const tc = i => `--tc: var(--t${(i % COLORS) + 1})`;
 // screen link overrides the dates. Its team colours go on every phone too, so a team's colour is the same everywhere.
 const SCREEN_THEMES = [
   { name: "neon", from: "2026-11-19", to: "2026-11-23", nicknames: true },
-  // Christmas: snow, fairy lights, and a sled travelling the sled lanes to the North Pole instead of the QR code.
+  // Christmas: snow, fairy lights, festive team colours and nicknames.
   { name: "xmas", from: "2026-11-24", to: null, nicknames: true },
 ];
 // Theme team nicknames by team colour. ?names=off hides them.
@@ -2204,102 +2189,11 @@ function renderQrCard() {
 // ---- Big screen ----
 // Its QR code carries the join code from the big-screen link, once the screen has joined with it.
 const screenJoin = () => view !== "screen" ? "" : joinState === "in" ? joinUrl(joinCode) : joinState === "open" ? baseUrl() : "";
-// ---- Christmas sled (big screen, Christmas theme) ----
-// The QR code's place on the screen shows a sled pulled toward the North Pole by every sled lane of the session:
-// all teams and all rounds added up, so it goes further each round. Flags mark where each round ended.
-// Before the class has any score or a running clock the QR code is still there to join; once it's going,
-// a tap on "QR to join" shows the code for 30 seconds.
-const LANE_M = 6; // one sled lane is 6 m in our setup
-const sledStation = () => W.stations.find(s => s.type === "count" && /sled|schlitten/i.test(s.name + " " + s.id))
-  || W.stations.find(s => s.type === "count" && s.unit === "lanes");
-function sledData() {
-  const s = sledStation();
-  if (!s) return null;
-  const per = roundList().map(r => state.teams.reduce((a, t) => a + val(t, r, s.id), 0)), lanes = per.reduce((a, b) => a + b, 0);
-  // The North Pole is 125 m per team and round away (1 km for 4 teams and 2 rounds), so every class has a fair goal.
-  const goal = Math.max(250, Math.ceil(125 * Math.max(1, state.teams.length) * W.rounds / 50) * 50);
-  return { s, per, lanes, m: lanes * LANE_M, goal };
-}
-let qrPeek = 0, qrPeekTimer = 0;
-const classGoing = () => anyScores() || roundList().some(r => clockStart(r) || countdownLeft(r));
-const showSled = () => screenMode && screenTheme() === "xmas" && (view === "screen" || view === "local") && !!sledStation()
-  && (!screenJoin() || (classGoing() && Date.now() > qrPeek));
-const fmtM = m => m.toLocaleString("en-US") + " m";
-// The track winds up the map from the village at the bottom to the North Pole at the top.
-const SLED_PATH = "M100 318 C30 300 26 262 92 250 S176 214 112 192 S22 156 84 134 S170 104 116 86 S70 66 92 56";
+// The big screen's QR code to join, next to the standings.
 function joinAside() {
-  if (!showSled()) {
-    if (!screenJoin()) return "";
-    const back = screenTheme() === "xmas" && sledStation() && classGoing();
-    return `<aside class="scr-join"><div class="qr" id="scrQr"></div><p class="scr-sub">Scan to join</p>${back ? `<button class="ghost sled-btn" data-sledback>Back to the sled</button>` : ""}</aside>`;
-  }
-  const d = sledData(), left = d.goal - d.m, rr = state.round;
-  const legs = d.per.map((v, r) => ({ v, r })).filter(({ v, r }) => v || r <= rr);
-  const trees = [[28, 214], [168, 270], [40, 108], [172, 150], [150, 62], [18, 290], [182, 218], [60, 176]];
-  return `<aside class="scr-join scr-sled" aria-label="Christmas sled: ${fmtM(d.m)} of ${fmtM(d.goal)} to the North Pole">
-    <div class="sled-h">To the North Pole</div>
-    <svg class="sled-map" viewBox="0 0 200 340" aria-hidden="true">
-      <defs><linearGradient id="smSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a36"/><stop offset=".35" stop-color="#173a5e"/><stop offset="1" stop-color="#1f4a70"/></linearGradient>
-        <linearGradient id="smAur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ecf6e" stop-opacity="0"/><stop offset=".5" stop-color="#5ff2c0" stop-opacity=".55"/><stop offset="1" stop-color="#3ecf6e" stop-opacity="0"/></linearGradient></defs>
-      <rect width="200" height="340" rx="10" fill="url(#smSky)"/>
-      <path class="aurora" d="M0 40 C50 10 120 50 200 18 L200 34 C120 64 60 26 0 56 Z" fill="url(#smAur)"/>
-      <path d="M0 70 C40 56 80 64 110 58 S170 50 200 60 V340 H0 Z" fill="#dfeaf6"/>
-      <path d="M0 150 C50 136 120 160 200 140 V340 H0 Z" fill="#cfdeee"/>
-      <path d="M0 250 C60 236 140 262 200 244 V340 H0 Z" fill="#c2d4e8"/>
-      ${trees.map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 -18 L9 0 H-9 Z M0 -26 L7 -10 H-7 Z" fill="#1f6f43"/><path d="M0 -26 L3 -20 H-3 Z" fill="#fff"/><rect x="-1.5" y="0" width="3" height="4" fill="#6b4226"/></g>`).join("")}
-      <g transform="translate(100 330)"><path d="M-14 -4 V-16 L0 -26 L14 -16 V-4 Z" fill="#8b3a2e"/><path d="M-17 -15 L0 -29 L17 -15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="-4" y="-12" width="8" height="8" fill="#f5c542"/></g>
-      <path class="sled-track" d="${SLED_PATH}"/>
-      <path class="sled-trail" d="${SLED_PATH}" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-      <g transform="translate(124 54)"><rect x="-2.5" y="-30" width="5" height="32" fill="#fff"/>
-        <path d="M-2.5 -26 L2.5 -29 V-24 L-2.5 -21 Z M-2.5 -16 L2.5 -19 V-14 L-2.5 -11 Z M-2.5 -6 L2.5 -9 V-4 L-2.5 -1 Z" fill="#e03131"/>
-        <circle cy="-33" r="4.5" fill="#f5c542"/><rect x="7" y="-8" width="10" height="9" fill="#e03131"/><rect x="11" y="-8" width="2" height="9" fill="#f5c542"/>
-        <rect x="-18" y="-6" width="9" height="7" fill="#2f9e44"/><rect x="-14.5" y="-6" width="2" height="7" fill="#fff"/></g>
-      ${legs.slice(0, -1).map(({ r }) => `<g class="sled-flag" data-at="${Math.min(1, d.per.slice(0, r + 1).reduce((a, b) => a + b, 0) * LANE_M / d.goal)}"><path d="M0 2 V-20" stroke="#10203a" stroke-width="2"/><path d="M0 -20 L15 -15 L0 -10 Z" fill="#e03131"/><text x="-3" y="-23" font-size="12" font-weight="800">R${r + 1}</text></g>`).join("")}
-      <g class="sleigh" data-at="${Math.min(1, d.m / d.goal)}"><g class="sleigh-in">
-        <path d="M-20 9 H14 C21 9 23 4 20 0" fill="none" stroke="#f5c542" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M-14 9 V4 M8 9 V4" stroke="#f5c542" stroke-width="2"/>
-        <path d="M-19 5 C-21 -5 -18 -12 -11 -12 L-7 -3 H10 C14 -3 16 -1 16 5 Z" fill="#e03131" stroke="#7a1010" stroke-width="1"/>
-        <rect x="-5" y="-14" width="11" height="11" fill="#2f9e44"/><rect x="-0.5" y="-14" width="2" height="11" fill="#f5c542"/><rect x="-5" y="-9.5" width="11" height="2" fill="#f5c542"/>
-        <rect x="-14" y="-19" width="8" height="8" fill="#1c7ed6"/><rect x="-10.8" y="-19" width="1.6" height="8" fill="#fff"/>
-      </g></g>
-    </svg>
-    <div class="sled-m">${fmtM(d.m)}</div>
-    <div class="sled-sub">${d.lanes} lane${d.lanes === 1 ? "" : "s"} · ${left > 0 ? `${fmtM(left)} to the North Pole` : `North Pole reached!${left < 0 ? ` +${fmtM(-left)}` : ""}`}</div>
-    ${W.rounds > 1 ? `<div class="sled-legs">${legs.map(({ v, r }) => `<span>R${r + 1} <b>${v ? "+" + fmtM(v * LANE_M) : "–"}</b></span>`).join("")}</div>` : ""}
-    ${screenJoin() ? `<button class="ghost sled-btn" data-sledqr>QR to join</button>` : ""}
-  </aside>`;
+  if (!screenJoin()) return "";
+  return `<aside class="scr-join"><div class="qr" id="scrQr"></div><p class="scr-sub">Scan to join</p></aside>`;
 }
-// Moves the sled (and the golden trail behind it) along the track from where it was to the new distance.
-let sledAt = null, sledRaf = 0, sledLastM = null;
-function placeSled() {
-  const el = $("screen"), path = el.querySelector(".sled-track"), sl = el.querySelector(".sleigh");
-  if (!path || !sl) return;
-  const L = path.getTotalLength(), trail = el.querySelector(".sled-trail"), d = sledData();
-  const put = (g, p) => { const a = path.getPointAtLength(p * L); g.setAttribute("transform", `translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`); return a; };
-  el.querySelectorAll(".sled-flag").forEach(f => put(f, +f.dataset.at));
-  const draw = p => {
-    const a = put(sl, p), b = path.getPointAtLength(Math.min(L, p * L + 2)), c = path.getPointAtLength(Math.max(0, p * L - 2));
-    const dx = b.x - c.x, dy = b.y - c.y, flip = dx < 0;
-    const tilt = Math.max(-28, Math.min(28, Math.atan2(dy, Math.abs(dx) || .01) * 180 / Math.PI));
-    sl.firstElementChild.setAttribute("transform", `translate(0 -7) scale(${flip ? -1.3 : 1.3} 1.3) rotate(${tilt.toFixed(1)})`);
-    if (trail) trail.setAttribute("stroke-dashoffset", (1 - p).toFixed(4));
-  };
-  const to = +sl.dataset.at, from = sledAt === null ? 0 : sledAt;
-  cancelAnimationFrame(sledRaf);
-  if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { sledAt = to; draw(to); }
-  else {
-    const t0 = performance.now(), dur = 1600;
-    const step = ts => { const k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3); sledAt = from + (to - from) * e; draw(sledAt); if (k < 1) sledRaf = requestAnimationFrame(step); };
-    draw(from); sledRaf = requestAnimationFrame(step);
-  }
-  if (sledLastM !== null && sledLastM > 0 && sledLastM < d.goal && d.m >= d.goal) glitter("North Pole!", true);
-  sledLastM = d.m;
-}
-$("screen").addEventListener("click", e => {
-  if (e.target.closest("[data-sledqr]")) {
-    qrPeek = Date.now() + 30000; clearTimeout(qrPeekTimer); qrPeekTimer = setTimeout(() => { qrPeek = 0; renderScreen(); }, 30200); renderScreen();
-  } else if (e.target.closest("[data-sledback]")) { qrPeek = 0; clearTimeout(qrPeekTimer); renderScreen(); }
-});
 // ?screen shows today's standings large for a TV or laptop, with the clock and a QR code to join.
 // It follows the live session like a team phone but can't change anything.
 // A thin bar under an EMOM's minutes on the big screen: done, missed, still to come.
@@ -2497,7 +2391,7 @@ function renderScreen() {
       </table></div>
       ${joinAside()}
     </div>`}`;
-  if (showSled()) placeSled(); else if (screenJoin()) drawQR($("scrQr"), screenJoin());
+  if (screenJoin()) drawQR($("scrQr"), screenJoin());
   renderScrCtl();
 }
 // A count station's cell: per athlete big with the total small, or the total big with "x each" small.
